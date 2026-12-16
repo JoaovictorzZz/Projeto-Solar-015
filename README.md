@@ -17,6 +17,4 @@ Um funil interativo rápido em uma única tela sem rolagem:
 - **Mobile-First & Zero-Scroll:** projetado para acessos via Instagram, WhatsApp e QR Codes, cabendo 100% na tela do celular sem precisar rolar a página.
 - **Carregamento instantâneo:** construído sem frameworks pesados para abrir rápido mesmo em conexões móveis (4G/5G).
 
-## Tecnologias e Execução
-- **Stack:** HTML5, CSS3, JavaScript (Vanilla) e Three.js *(ajuste aqui se usou outra lib 3D)*.
-- **Como rodar:** clone o repositório e abra o arquivo `index.html` no navegador (ou via *Live Server* no VS Code).
+
