@@ -276,6 +276,24 @@ var ICON = {
   bars1: bars(1), bars2: bars(2), bars3: bars(3), bars4: bars(4),
   help: ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.6a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7M12 17v.01"/>')
 };
+
+(function(){
+  var toggle = $("themeToggle"), label = $("themeLabel"), saved = localStorage.getItem("solar-theme");
+  function apply(theme, save){
+    var light = theme === "light";
+    document.body.dataset.theme = light ? "light" : "dark";
+    toggle.setAttribute("aria-label", light ? "Ativar modo escuro" : "Ativar modo claro");
+    toggle.setAttribute("title", light ? "Modo escuro" : "Modo claro");
+    label.textContent = light ? "Escuro" : "Claro";
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", light ? "#dceaf6" : "#041030");
+    if (save) localStorage.setItem("solar-theme", light ? "light" : "dark");
+  }
+  apply(saved === "light" ? "light" : "dark", false);
+  toggle.addEventListener("click", function(){
+    apply(document.body.dataset.theme === "light" ? "dark" : "light", true);
+  });
+})();
+
 addEventListener("keydown", function(e){
   if (ans.length >= tot() || e.ctrlKey || e.metaKey || e.altKey) return;
   var k = parseInt(e.key,10), bs = document.querySelectorAll(".opt");
