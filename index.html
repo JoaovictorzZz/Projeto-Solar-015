@@ -34,91 +34,130 @@
 }
 </script>
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    href="https://fonts.googleapis.com/css2?family=Blinker:wght@100;200;300;400;600;700;800;900&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@200..900&display=swap">
   <script src="vendor/three.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro-logo" id="introLogo">
+      <span class="intro-sun"></span>
+      <img class="intro-img" src="assets/logo.png" alt="" width="768" height="695">
+    </div>
+  </div>
   <div class="scene" id="scene" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
       <defs>
         <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#030a22" />
-          <stop offset=".38" stop-color="#0b1d55" />
-          <stop offset=".62" stop-color="#34357a" />
-          <stop offset=".8" stop-color="#c8693f" />
-          <stop offset="1" stop-color="#f2a24f" />
+          <stop offset="0" stop-color="#050d26" />
+          <stop offset=".45" stop-color="#0b1a46" />
+          <stop offset=".78" stop-color="#122760" />
+          <stop offset="1" stop-color="#163172" />
         </linearGradient>
-        <radialGradient id="hz" cx=".62" cy="1" r=".6">
-          <stop offset="0" stop-color="#ffc56b" stop-opacity=".8" />
-          <stop offset="1" stop-color="#ffc56b" stop-opacity="0" />
+        <radialGradient id="hz" cx=".72" cy=".68" r=".48">
+          <stop offset="0" stop-color="#2c4fa3" stop-opacity=".35" />
+          <stop offset="1" stop-color="#0b1a46" stop-opacity="0" />
         </radialGradient>
         <linearGradient id="pn" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" style="stop-color:var(--rb,#1a3d8c)" />
-          <stop offset="1" style="stop-color:var(--ra,#091a4a)" />
+          <stop offset="0" style="stop-color:var(--rb,#2a54b5)" />
+          <stop offset="1" style="stop-color:var(--ra,#0e2258)" />
         </linearGradient>
-        <linearGradient id="wl" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffe3a3" />
-          <stop offset="1" stop-color="#ffb04a" />
+        <linearGradient id="pnglass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".22" />
+          <stop offset=".42" stop-color="#ffffff" stop-opacity=".04" />
+          <stop offset="1" stop-color="#000000" stop-opacity=".16" />
+        </linearGradient>
+        <linearGradient id="pframe" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f2f6fc" />
+          <stop offset=".5" stop-color="#bcc9de" />
+          <stop offset="1" stop-color="#7c8da8" />
+        </linearGradient>
+        <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#edf2f9" />
+          <stop offset=".5" stop-color="#aebcd4" />
+          <stop offset="1" stop-color="#687894" />
+        </linearGradient>
+        <radialGradient id="glint">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".95" />
+          <stop offset=".28" stop-color="#ffe7a8" stop-opacity=".65" />
+          <stop offset="1" stop-color="#ffd26a" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="win1" x1="0" y1="0" x2=".3" y2="1">
+          <stop offset="0" stop-color="#223564" stop-opacity=".85" />
+          <stop offset=".6" stop-color="#3c4c78" stop-opacity=".75" />
+          <stop offset="1" stop-color="#7c6c68" stop-opacity=".8" />
+        </linearGradient>
+        <linearGradient id="win2" x1="0" y1="0" x2=".4" y2="1">
+          <stop offset="0" stop-color="#2c3e6c" stop-opacity=".82" />
+          <stop offset=".55" stop-color="#5d5c72" stop-opacity=".8" />
+          <stop offset="1" stop-color="#b28c62" stop-opacity=".88" />
+        </linearGradient>
+        <linearGradient id="win3" x1="0" y1="0" x2=".4" y2="1">
+          <stop offset="0" stop-color="#4e5876" stop-opacity=".85" />
+          <stop offset=".45" stop-color="#a58668" stop-opacity=".88" />
+          <stop offset="1" stop-color="#e2b46d" stop-opacity=".95" />
+        </linearGradient>
+        <linearGradient id="wallgrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#334368" />
+          <stop offset="1" stop-color="#55617a" />
+        </linearGradient>
+        <linearGradient id="sconce" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd075" stop-opacity=".55" />
+          <stop offset=".55" stop-color="#ffbe55" stop-opacity=".18" />
+          <stop offset="1" stop-color="#ffbe55" stop-opacity="0" />
         </linearGradient>
         <linearGradient id="lw" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#10223a" />
-          <stop offset="1" stop-color="#040a16" />
+          <stop offset="0" stop-color="#0b1a44" />
+          <stop offset="1" stop-color="#050c24" />
         </linearGradient>
-        <radialGradient id="spill">
-          <stop offset="0" stop-color="#ffbf5a" stop-opacity=".38" />
-          <stop offset="1" stop-color="#ffbf5a" stop-opacity="0" />
+        <radialGradient id="spill" cx=".5" cy="0" r=".6">
+          <stop offset="0" stop-color="#ffc368" stop-opacity=".35" />
+          <stop offset="1" stop-color="#ffc368" stop-opacity="0" />
         </radialGradient>
-        <filter id="gb" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="12" />
-        </filter>
-        <clipPath id="roofclip">
-          <polygon points="-235,-160 -175,-280 175,-280 265,-160" />
-        </clipPath>
-        <g id="win" fill="url(#wl)">
-          <rect x="-170" y="-125" width="84" height="80" />
-          <rect x="-66" y="-125" width="84" height="80" />
-          <rect x="40" y="-125" width="52" height="80" />
-          <rect x="104" y="-125" width="52" height="80" />
-          <rect x="176" y="-120" width="40" height="120" />
-          <path d="M-128 -125v80M-24 -125v80M-170 -85h84M-66 -85h84" stroke="#1c2549" stroke-width="3" fill="none" />
-        </g>
       </defs>
       <rect width="1600" height="900" fill="url(#sk)" />
       <rect width="1600" height="900" fill="url(#hz)" />
       <g id="stars" fill="#fff"></g>
-      <g fill="#fff" opacity=".07">
-        <ellipse cx="300" cy="230" rx="260" ry="26" />
-        <ellipse cx="1250" cy="170" rx="300" ry="24" />
-        <ellipse cx="820" cy="380" rx="340" ry="22" />
+      <circle id="halo" cx="1275" cy="705" r="245" fill="#ffffff" opacity=".03" />
+      <g id="clouds" fill="none" stroke="rgba(170,200,255,.22)" stroke-width="1.2" stroke-linejoin="round">
+        <path d="M980 545h138c-1.5-15-12-25-27-25-4 0-8 1-11 2.5-5.5-17-21-29-40-29-21 0-38 15-42 34-10 1-17 8-18 17.5z" />
+        <path d="M1380 468h118c-1.5-12-11-21-24-21-3.5 0-6.5 1-10 2-5-14-18-24-34-24-18 0-33 12-36 28-8 1-13 6.5-14 15z" />
       </g>
-      <path d="M0 700C200 650 380 690 560 668S900 640 1100 676S1450 650 1600 690V900H0Z" fill="#0b1535" />
-      <g fill="#070f27">
-        <circle cx="60" cy="700" r="110" />
-        <circle cx="190" cy="735" r="80" />
-        <circle cx="330" cy="750" r="60" />
-        <circle cx="1560" cy="690" r="95" />
-        <circle cx="1470" cy="735" r="70" />
-        <circle cx="860" cy="745" r="55" />
-      </g>
-      <rect y="772" width="1600" height="128" fill="url(#lw)" />
-      <g id="house" transform="translate(1180 790)">
-        <ellipse cx="0" cy="4" rx="360" ry="16" fill="#000" opacity=".45" />
-        <rect x="-330" y="-105" width="150" height="105" fill="#161d3d" />
-        <polygon points="-345,-105 -170,-105 -190,-135 -325,-135" fill="#0d1330" />
-        <rect x="-300" y="-82" width="100" height="82" fill="#10172f" />
-        <rect x="110" y="-320" width="34" height="80" fill="#0b1129" />
-        <rect x="-200" y="-160" width="430" height="160" fill="#1c2549" />
-        <polygon points="-235,-160 -175,-280 175,-280 265,-160" fill="#0d1330" />
-        <g clip-path="url(#roofclip)" id="rp"></g>
-        <polygon points="-235,-160 -175,-280 175,-280 265,-160" fill="none" stroke="#2a3563" stroke-width="3" />
-        <g filter="url(#gb)" opacity=".55">
-          <use href="#win" />
+      <rect id="ground" y="820" width="1600" height="80" fill="url(#lw)" />
+      <line id="groundline" x1="0" y1="820" x2="1600" y2="820" stroke="rgba(160,190,255,.24)" stroke-width="1.2" />
+      <g id="house" transform="translate(1275 820) scale(.68)" opacity=".74">
+        <g id="tree" stroke="rgba(170,200,255,.45)" stroke-width="1.4" fill="none" stroke-linecap="round">
+          <path d="M312 -45c-26 0-46-22-46-58 0-42 22-72 48-72s48 30 48 72c0 36-20 58-50 58z" fill="rgba(10,24,62,.45)" />
+          <path d="M314 0v-122M314 -78l-22-22M314 -92l22-20" />
         </g>
-        <use href="#win" />
-        <ellipse cx="-10" cy="8" rx="270" ry="24" fill="url(#spill)" />
+        <g id="bushes-back" fill="#09163c" stroke="rgba(160,190,255,.32)" stroke-width="1.3">
+          <path d="M-430 0c4-22 22-36 42-34 8-22 28-36 52-34 18-24 52-24 72 0 18-6 36 8 40 28v40z" />
+        </g>
+        <rect id="chimney" x="122" y="-312" width="66" height="72" fill="#0c1a42" stroke="rgba(170,200,255,.45)" stroke-width="1.4" />
+        <polygon id="roof" points="-388,-182 -162,-282 262,-282 325,-182" fill="#0a1638" stroke="rgba(170,200,255,.48)" stroke-width="1.5" stroke-linejoin="round" />
+        <g id="rp"></g>
+        <polygon id="fascia" points="-405,-182 328,-182 328,-160 -405,-160" fill="#1b2d5e" stroke="rgba(170,200,255,.52)" stroke-width="1.4" stroke-linejoin="round" />
+        <polygon id="fascia-under" points="-365,-160 302,-160 286,-149 -350,-149" fill="#0b173a" />
+        <rect id="wall-main" x="-335" y="-149" width="595" height="149" fill="#16244c" stroke="rgba(170,200,255,.4)" stroke-width="1.3" />
+        <polygon id="wall-right" points="168,-149 260,-149 260,0 168,0" fill="url(#wallgrad)" stroke="rgba(170,200,255,.42)" stroke-width="1.3" />
+        <polygon id="wall-side" points="260,-149 302,-158 302,0 260,0" fill="#1a284e" stroke="rgba(170,200,255,.35)" stroke-width="1.2" />
+        <g id="windows" stroke="rgba(170,200,255,.42)" stroke-width="1.3">
+          <rect x="-242" y="-128" width="66" height="128" fill="url(#win1)" />
+          <rect x="-164" y="-128" width="76" height="128" fill="url(#win2)" />
+          <rect x="-76" y="-128" width="84" height="128" fill="url(#win2)" />
+          <rect x="20" y="-128" width="128" height="128" fill="url(#win3)" />
+        </g>
+        <g id="wall-light">
+          <polygon points="214,-82 192,0 236,0" fill="url(#sconce)" />
+          <rect x="207" y="-94" width="14" height="16" rx="2" fill="#132248" stroke="rgba(170,200,255,.5)" stroke-width="1" />
+          <rect x="208" y="-89" width="12" height="5" fill="#ffe28a" />
+        </g>
+        <ellipse cx="60" cy="4" rx="210" ry="12" fill="url(#spill)" />
+        <g id="bushes-front" fill="#09163c" stroke="rgba(160,190,255,.38)" stroke-width="1.3">
+          <path d="M-360 0c6-16 22-24 38-18 10-16 32-20 48-8 14-14 38-12 50 4 14-4 28 6 32 22z" />
+          <path d="M235 0c6-18 24-28 42-22 14-16 38-14 50 4 16-6 34 4 38 18z" />
+        </g>
       </g>
-      <rect y="868" width="1600" height="32" fill="#030812" opacity=".7" />
     </svg>
     <div class="veil"></div>
   </div>
@@ -144,6 +183,7 @@
     style="background:radial-gradient(65% 42% at 50% 86%,rgba(255,170,30,.55),transparent 70%),radial-gradient(40% 40% at 88% 60%,rgba(255,170,30,.22),transparent 70%)">
   </div>
   <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="end-bg" aria-hidden="true"></div>
   <div class="fb" id="fb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
       <header class="ui bar">
