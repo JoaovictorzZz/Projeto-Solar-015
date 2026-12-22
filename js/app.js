@@ -86,6 +86,17 @@ function render(){
   var d = $("dock"), n = ans.length; d.textContent = "";
   var TT = tot(), idx = n < TT ? n : TT + fs;
   stage = idx >= TT + 2 ? 6 : Math.min(idx,5); roofColor(stage);
+  if (stage !== 6) {
+    document.body.classList.remove("is-end", "end-entering", "end-revealing");
+    clearTimeout(endTimer);
+    clearTimeout(endRevealTimer);
+    if (endLogo) {
+      endLogo.style.removeProperty("--end-logo-x");
+      endLogo.style.removeProperty("--end-logo-y");
+      endLogo.style.removeProperty("--end-logo-scale");
+    }
+  }
+  if (R && !document.hidden && !loopRaf) loopRaf = requestAnimationFrame(loop);
   if (idx !== lastIdx) spinTarget += (idx > lastIdx ? 1 : -1) * Math.PI*2; lastIdx = idx;
   var pct = Math.round(idx/(TT+2)*100);
   $("mt").style.width = pct + "%"; $("mp").textContent = pct + "% · " + Math.min(idx+1,TT+2) + "/" + (TT+2);
@@ -110,14 +121,49 @@ function render(){
   } else if (fs === 1) {
     title([first() + ", em qual","cidade ou bairro você está?"], "Assim a equipe já confirma o atendimento na sua região:"); formStep(tray);
   } else {
-    document.body.classList.add("is-end");
+    if (!document.body.classList.contains("is-end") && !document.body.classList.contains("end-entering")) {
+      document.body.classList.add("end-entering");
+      clearTimeout(endTimer);
+      endTimer = setTimeout(function(){
+        document.body.classList.remove("end-entering");
+        document.body.classList.add("is-end", "end-revealing");
+        if (endLogo && !RM) {
+          requestAnimationFrame(function(){
+            var targetRect = document.querySelector(".logo img").getBoundingClientRect();
+            var startRect = endLogo.getBoundingClientRect();
+            endLogo.style.setProperty("--end-logo-x", ((targetRect.left + targetRect.width / 2) - innerWidth / 2) + "px");
+            endLogo.style.setProperty("--end-logo-y", ((targetRect.top + targetRect.height / 2) - innerHeight / 2) + "px");
+            endLogo.style.setProperty("--end-logo-scale", (targetRect.width / startRect.width).toFixed(4));
+          });
+        }
+        document.body.querySelectorAll(".ui button, .ui a, .ui input").forEach(function(el){
+          el.style.pointerEvents = "auto";
+        });
+        endRevealTimer = setTimeout(function(){
+          document.body.classList.remove("end-revealing");
+          if (endLogo) {
+            endLogo.style.removeProperty("--end-logo-x");
+            endLogo.style.removeProperty("--end-logo-y");
+            endLogo.style.removeProperty("--end-logo-scale");
+          }
+        }, RM ? 0 : 950);
+      }, RM ? 0 : 1100);
+    }
     title(["Tudo certo, " + first() + "!","Agora é só chamar."], "Sua mensagem já vai preenchida para a nossa equipe:");
     tray.className = "tray end";
     var c = el("div","chips"); ans.map(function(_, i){ return label(i); }).concat([lead.city]).forEach(function(x){ c.appendChild(el("em","",x)); }); tray.appendChild(c);
     var a = el("a","cta"); a.innerHTML = WA + "<span>Continuar no WhatsApp</span>" + ARROW;
     a.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(message()); a.target = "_blank"; a.rel = "noopener";
     tray.appendChild(a);
-    var r = el("button","again","Refazer respostas"); r.type = "button"; r.onclick = function(){ ans = []; fs = 0; lead = {name:"",city:""}; render(); }; tray.appendChild(r);
+    var actions = el("div","end-actions");
+    var back = el("button","again end-back","Voltar");
+    back.type = "button";
+    back.setAttribute("aria-label","Voltar para a ultima pergunta");
+    back.onclick = function(){ ans.pop(); fs = 0; render(); };
+    var r = el("button","again","Refazer respostas"); r.type = "button"; r.onclick = function(){ ans = []; fs = 0; lead = {name:"",city:""}; render(); };
+    actions.appendChild(back);
+    actions.appendChild(r);
+    tray.appendChild(actions);
   }
   d.appendChild(tray);
 }
@@ -191,7 +237,11 @@ function buildArray(){
     var p = new THREE.Group(), f = new THREE.Mesh(fg,frameMat), g = new THREE.Mesh(gg,matA), g2 = new THREE.Mesh(gg,matB);
     g.position.z = .034; g2.position.z = .0355; p.add(f); p.add(g); p.add(g2);
     [-1,1].forEach(function(sx){ [-.3,.3].forEach(function(cy){ var cl = new THREE.Mesh(cg,frameMat); cl.position.set(sx*(pw/2+.04),cy,0); p.add(cl); }); });
-    p.position.set((i-(cols-1)/2)*(pw+gp),(j-(rows-1)/2)*(ph+gp),0); arr.add(p);
+    var px = (i-(cols-1)/2)*(pw+gp), py = (j-(rows-1)/2)*(ph+gp);
+    p.position.set(px,py,0);
+    p.userData.baseX = px;
+    p.userData.baseY = py;
+    arr.add(p);
   }
   aw = cols*pw + (cols-1)*gp + .2; ah = rows*ph + (rows-1)*gp; scene.add(arr);
   arr.position.y = LAST.p; arr.scale.setScalar(LAST.s); arr.rotation.set(LAST.rx, LAST.ry, 0);
@@ -200,8 +250,8 @@ function fit(){
   var W = doc.clientWidth, H = doc.clientHeight; R.setSize(W,H,false);
   var p = W <= H; if (p !== portrait){ portrait = p; buildArray(); }
   camera.aspect = W/H;
-  var t = Math.tan(camera.fov*Math.PI/360), fw = portrait ? .94 : .74, fh = portrait ? .3 : .38;
-  var dist = Math.max(ah/fh/(2*t), aw/fw/(2*t*camera.aspect))*1.1;
+  var t = Math.tan(camera.fov*Math.PI/360), fw = portrait ? .88 : .74, fh = portrait ? .42 : .38;
+  var dist = Math.max(ah/fh/(2*t), aw/fw/(2*t*camera.aspect))*1.18;
   camera.position.set(0,0,dist); camera.updateProjectionMatrix(); visH = 2*dist*t;
   if (arr) R.render(scene,camera);
 }
@@ -223,13 +273,14 @@ function init3d(){
   key = new THREE.DirectionalLight(0xfff3d6,1.5); key.position.set(3,3,5); scene.add(key);
   fit(); addEventListener("resize", fit);
 }
-var t0 = performance.now(), lastNow = t0, prevMx = 9, prevMy = 9;
+var endLogo = $("endLogo"), endRevealTimer = 0;
+var t0 = performance.now(), lastNow = t0, prevMx = 9, prevMy = 9, loopRaf = 0, endTimer = 0;
 function loop(now){
-  requestAnimationFrame(loop);
-  if (!R || document.hidden){ lastNow = now; return; }
+  loopRaf = 0;
+  if (!R || document.hidden || document.body.classList.contains("is-end") || document.body.classList.contains("end-entering")){ lastNow = now; return; }
   var dt = Math.min((now-lastNow)/16.667, 3); lastNow = now;
   var endWall = stage === 6;
-  var t = (now-t0)/1000, P = endWall ? {ry:0, rx:0, s: portrait ? 3.2 : 2.65} : POSE[stage % POSE.length];
+  var t = (now-t0)/1000, P = endWall ? {ry:0, rx:0, s:cur.s} : POSE[stage % POSE.length];
   var k6 = 1 - Math.pow(.94, dt), k55 = 1 - Math.pow(.945, dt), k45 = 1 - Math.pow(.955, dt);
   mx += (tmx-mx)*k6; my += (tmy-my)*k6; wob *= Math.pow(.92, dt);
   cur.ry += (P.ry-cur.ry)*k55; cur.rx += (P.rx-cur.rx)*k55; cur.s += (P.s-cur.s)*k55; cur.spin += (spinTarget-cur.spin)*k45;
@@ -247,9 +298,19 @@ function loop(now){
   }
   if (fadeTo >= 0){ fade += .022*dt; matB.opacity = Math.min(1,fade); if (fade >= 1){ setA(fadeTo); shown = fadeTo; fadeTo = -1; matB.opacity = 0; matB.visible = false; } }
   var fl = (RM || endWall) ? 0 : Math.sin(t*1.2)*.05, off = (portrait || endWall) ? 0 : .08;
-  var mScale = endWall ? .02 : .2, mTilt = endWall ? .015 : .1, idle = (RM || endWall) ? 0 : Math.sin(t*.5)*.03 + Math.sin(t*16)*wob*.12;
+  var mScale = endWall ? 0 : .2, mTilt = endWall ? 0 : .1, idle = (RM || endWall) ? 0 : Math.sin(t*.5)*.03 + Math.sin(t*16)*wob*.12;
   arr.position.y = fl - off*visH; arr.scale.setScalar(cur.s);
   arr.rotation.set(cur.rx - my*mTilt, cur.ry + cur.spin + mx*mScale + idle, 0);
+  if (stage !== 6){
+    arr.children.forEach(function(panel){
+      panel.position.x += (panel.userData.baseX-panel.position.x)*.2;
+      panel.position.y += (panel.userData.baseY-panel.position.y)*.2;
+      panel.position.z += (0-panel.position.z)*.2;
+      panel.scale.setScalar(1);
+      panel.rotation.z *= .8;
+    });
+    $("gl").style.opacity = "1";
+  }
   LAST.p = arr.position.y; LAST.s = cur.s; LAST.rx = arr.rotation.x; LAST.ry = arr.rotation.y;
   key.position.set(Math.sin(t*.35 + stage*1.3)*3.4 + mx*2.5, 2.6 - my*1.5, 5);
   if (!RM && (Math.abs(mx-prevMx) > .0005 || Math.abs(my-prevMy) > .0005)){
@@ -257,6 +318,7 @@ function loop(now){
     SC.style.transform = "translate3d(" + (-mx*12).toFixed(2) + "px," + (-my*7).toFixed(2) + "px,0) scale(1.05)";
   }
   R.render(scene,camera);
+  loopRaf = requestAnimationFrame(loop);
 }
 /* ---------- Cena de fundo: casa ao entardecer ---------- */
 var SC = $("scene"), NS = "http://www.w3.org/2000/svg";
@@ -371,7 +433,7 @@ addEventListener("keydown", function(e){
   var k = parseInt(e.key,10), bs = document.querySelectorAll(".opt");
   if (k >= 1 && k <= bs.length) bs[k-1].click();
 });
-render(); requestAnimationFrame(loop);
+render(); loopRaf = requestAnimationFrame(loop);
 
 (function(){
   var intro = $("intro"), ilogo = $("introLogo"), target = document.querySelector(".logo img");
@@ -390,10 +452,10 @@ render(); requestAnimationFrame(loop);
     setTimeout(function(){
       document.body.classList.remove("intro-active", "intro-go");
       intro.remove();
-    }, 1050);
+    }, 700);
   }
   setTimeout(function(){
     if (document.fonts && document.fonts.ready) requestAnimationFrame(launch);
     else launch();
-  }, 1850);
+  }, 950);
 })();
