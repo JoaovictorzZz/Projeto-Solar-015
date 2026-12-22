@@ -216,7 +216,8 @@ body {
 
 .head {
   text-align: center;
-  padding: clamp(0px, 1.6vh, 18px) 16px 0
+  padding: clamp(0px, 1.6vh, 18px) 16px 0;
+  transition: opacity .24s ease
 }
 
 h1 {
@@ -276,7 +277,19 @@ h1 .w {
 }
 
 .dock {
-  padding: 0 clamp(10px, 2.4vw, 34px) clamp(10px, 2.4vh, 26px)
+  padding: 0 clamp(10px, 2.4vw, 34px) clamp(10px, 2.4vh, 26px);
+  transition: opacity .24s ease
+}
+
+body.step-leaving .head,
+body.step-leaving .dock {
+  opacity: 0
+}
+
+body.step-leaving .ui button,
+body.step-leaving .ui a,
+body.step-leaving .ui input {
+  pointer-events: none
 }
 
 .tray {
@@ -1499,13 +1512,34 @@ body.intro-go .intro-logo {
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(rgba(16, 32, 61, .035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(16, 32, 61, .035) 1px, transparent 1px),
-    radial-gradient(circle at 50% 44%, #ffffff 0%, #f5f8fb 58%, #edf2f7 100%);
-  background-size: 32px 32px, 32px 32px, auto;
+    linear-gradient(rgba(16, 32, 61, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 32, 61, .045) 1px, transparent 1px),
+    radial-gradient(circle at 50% 44%, #ffffff 0%, #f5f8fb 58%, #edf2f7 100%),
+    radial-gradient(ellipse at 12% 88%, rgba(255, 184, 0, .1), transparent 38%),
+    radial-gradient(ellipse at 90% 12%, rgba(65, 135, 195, .1), transparent 40%);
+  background-size: 32px 32px, 32px 32px, auto, auto, auto;
   opacity: 0;
   pointer-events: none;
   transition: opacity .85s cubic-bezier(.4, 0, .2, 1);
+}
+
+@media (min-width: 900px) {
+  .end-bg {
+    background:
+      linear-gradient(rgba(16, 32, 61, .06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(16, 32, 61, .06) 1px, transparent 1px),
+      radial-gradient(ellipse at 50% 44%, #ffffff 0%, #f5f8fb 48%, #e8eff6 100%),
+      radial-gradient(ellipse at 10% 92%, rgba(255, 184, 0, .16), transparent 42%),
+      radial-gradient(ellipse at 92% 8%, rgba(65, 135, 195, .16), transparent 44%);
+    background-size: 44px 44px, 44px 44px, auto, auto, auto;
+  }
+
+  .end-bg::before,
+  .end-bg::after {
+    width: 300px;
+    height: 300px;
+    border-color: rgba(16, 32, 61, .09);
+  }
 }
 
 .end-logo {
@@ -1530,7 +1564,7 @@ body.intro-go .intro-logo {
 
 body.end-entering .end-logo {
   visibility: visible;
-  animation: endLogoAppear 220ms cubic-bezier(.16, 1, .3, 1) 120ms forwards;
+  animation: endLogoAppear 220ms cubic-bezier(.16, 1, .3, 1) 420ms forwards;
 }
 
 body.end-revealing .end-logo {
@@ -1608,6 +1642,18 @@ body.end-entering .glow {
 body.end-entering .ui {
   opacity: 0;
   transition: opacity .32s ease;
+  pointer-events: none;
+}
+
+body.end-entering .ui button,
+body.end-entering .ui a,
+body.end-entering .ui input {
+  pointer-events: none;
+}
+
+body.end-entering #gl {
+  opacity: 0;
+  transition: opacity .75s ease;
 }
 
 body.end-entering .end-bg {

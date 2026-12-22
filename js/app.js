@@ -83,8 +83,20 @@ function formStep(tray){
   setTimeout(function(){ inp.focus(); }, 350);
 }
 function render(){
-  var d = $("dock"), n = ans.length; d.textContent = "";
-  var TT = tot(), idx = n < TT ? n : TT + fs;
+  var n = ans.length, TT = tot(), isEnd = n >= TT && fs >= 2;
+  if (isEnd && !document.body.classList.contains("is-end") && !document.body.classList.contains("end-entering")) {
+    document.body.classList.add("end-entering");
+    $("gl").style.opacity = "0";
+    clearTimeout(endTimer);
+    endTimer = setTimeout(function(){
+      render();
+      endTimer = setTimeout(finishEndTransition, RM ? 0 : 450);
+    }, RM ? 0 : 450);
+    return;
+  }
+  document.body.classList.remove("step-leaving");
+  var d = $("dock"); d.textContent = "";
+  var idx = n < TT ? n : TT + fs;
   stage = idx >= TT + 2 ? 6 : Math.min(idx,5); roofColor(stage);
   if (stage !== 6) {
     document.body.classList.remove("is-end", "end-entering", "end-revealing");
@@ -103,7 +115,6 @@ function render(){
   $("back").className = "pill back" + (idx>0 ? " on" : "");
   [].forEach.call(document.querySelectorAll(".glow"), function(g,i){ g.className = "glow" + (i===stage ? " on" : ""); });
   var tray = el("div","tray");
-  var isEnd = n >= TT && fs >= 2;
   if (!isEnd) document.body.classList.remove("is-end");
   if (n < TT) {
     var st = steps()[n]; title(st.q, st.s); tray.className = "tray c" + st.o.length;
@@ -113,7 +124,14 @@ function render(){
       var tx = el("span","tx"); tx.appendChild(el("b","",o[0])); if (o[1]) tx.appendChild(el("small","",o[1])); b.appendChild(tx);
       var cv = el("span","chev"), ky = el("span","key",String(i+1)), sv = el("span","cs"); ky.setAttribute("aria-hidden","true"); sv.innerHTML = CHEV; cv.appendChild(ky); cv.appendChild(sv); b.appendChild(cv);
       b.onpointermove = function(e){ var r = b.getBoundingClientRect(); b.style.setProperty("--mx",(e.clientX-r.left)+"px"); b.style.setProperty("--my",(e.clientY-r.top)+"px"); };
-      b.onclick = function(){ if (busy) return; busy = 1; b.classList.add("pick"); setTimeout(function(){ busy = 0; ans.push(i); render(); }, RM ? 0 : 170); };
+      b.onclick = function(){
+        if (busy) return;
+        busy = 1;
+        b.classList.add("pick");
+        var lastQuestion = ans.length + 1 >= tot();
+        if (lastQuestion && !RM) document.body.classList.add("step-leaving");
+        setTimeout(function(){ busy = 0; ans.push(i); render(); }, RM ? 0 : (lastQuestion ? 300 : 170));
+      };
       tray.appendChild(b);
     });
   } else if (fs === 0) {
@@ -121,34 +139,6 @@ function render(){
   } else if (fs === 1) {
     title([first() + ", em qual","cidade ou bairro você está?"], "Assim a equipe já confirma o atendimento na sua região:"); formStep(tray);
   } else {
-    if (!document.body.classList.contains("is-end") && !document.body.classList.contains("end-entering")) {
-      document.body.classList.add("end-entering");
-      clearTimeout(endTimer);
-      endTimer = setTimeout(function(){
-        document.body.classList.remove("end-entering");
-        document.body.classList.add("is-end", "end-revealing");
-        if (endLogo && !RM) {
-          requestAnimationFrame(function(){
-            var targetRect = document.querySelector(".logo img").getBoundingClientRect();
-            var startRect = endLogo.getBoundingClientRect();
-            endLogo.style.setProperty("--end-logo-x", ((targetRect.left + targetRect.width / 2) - innerWidth / 2) + "px");
-            endLogo.style.setProperty("--end-logo-y", ((targetRect.top + targetRect.height / 2) - innerHeight / 2) + "px");
-            endLogo.style.setProperty("--end-logo-scale", (targetRect.width / startRect.width).toFixed(4));
-          });
-        }
-        document.body.querySelectorAll(".ui button, .ui a, .ui input").forEach(function(el){
-          el.style.pointerEvents = "auto";
-        });
-        endRevealTimer = setTimeout(function(){
-          document.body.classList.remove("end-revealing");
-          if (endLogo) {
-            endLogo.style.removeProperty("--end-logo-x");
-            endLogo.style.removeProperty("--end-logo-y");
-            endLogo.style.removeProperty("--end-logo-scale");
-          }
-        }, RM ? 0 : 950);
-      }, RM ? 0 : 1100);
-    }
     title(["Tudo certo, " + first() + "!","Agora é só chamar."], "Sua mensagem já vai preenchida para a nossa equipe:");
     tray.className = "tray end";
     var c = el("div","chips"); ans.map(function(_, i){ return label(i); }).concat([lead.city]).forEach(function(x){ c.appendChild(el("em","",x)); }); tray.appendChild(c);
@@ -275,6 +265,30 @@ function init3d(){
 }
 var endLogo = $("endLogo"), endRevealTimer = 0;
 var t0 = performance.now(), lastNow = t0, prevMx = 9, prevMy = 9, loopRaf = 0, endTimer = 0;
+function finishEndTransition(){
+  document.body.classList.remove("end-entering");
+  document.body.classList.add("is-end", "end-revealing");
+  if (endLogo && !RM) {
+    requestAnimationFrame(function(){
+      var targetRect = document.querySelector(".logo img").getBoundingClientRect();
+      var startRect = endLogo.getBoundingClientRect();
+      endLogo.style.setProperty("--end-logo-x", ((targetRect.left + targetRect.width / 2) - innerWidth / 2) + "px");
+      endLogo.style.setProperty("--end-logo-y", ((targetRect.top + targetRect.height / 2) - innerHeight / 2) + "px");
+      endLogo.style.setProperty("--end-logo-scale", (targetRect.width / startRect.width).toFixed(4));
+    });
+  }
+  document.body.querySelectorAll(".ui button, .ui a, .ui input").forEach(function(el){
+    el.style.pointerEvents = "auto";
+  });
+  endRevealTimer = setTimeout(function(){
+    document.body.classList.remove("end-revealing");
+    if (endLogo) {
+      endLogo.style.removeProperty("--end-logo-x");
+      endLogo.style.removeProperty("--end-logo-y");
+      endLogo.style.removeProperty("--end-logo-scale");
+    }
+  }, RM ? 0 : 950);
+}
 function loop(now){
   loopRaf = 0;
   if (!R || document.hidden || document.body.classList.contains("is-end") || document.body.classList.contains("end-entering")){ lastNow = now; return; }
@@ -422,7 +436,7 @@ var ICON = {
     document.querySelector('meta[name="theme-color"]').setAttribute("content", light ? "#dceaf6" : "#041030");
     if (save) localStorage.setItem("solar-theme", light ? "light" : "dark");
   }
-  apply(saved === "light" ? "light" : "dark", false);
+  apply(saved === "dark" ? "dark" : "light", false);
   toggle.addEventListener("click", function(){
     apply(document.body.dataset.theme === "light" ? "dark" : "light", true);
   });
